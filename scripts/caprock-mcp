@@ -1,44 +1,38 @@
 #!/bin/sh
-# Starts `caprock mcp` for the Caprock plugin on macOS and Linux.
+# Starts the MCP server of the Caprock app on this computer: caprock mcp.
+# macOS and Linux; on Windows caprock-mcp.cmd does the same.
 #
-# The desktop app puts no `caprock` on PATH, and an agent started from the
-# Dock or a launcher often has a bare PATH, so after PATH this tries the
-# places Caprock is installed: the app's own copy in its data directory,
-# then Homebrew, ~/.local/bin and Go's bin. Nothing is downloaded and
-# nothing is sent; when no caprock is found it says where to get one, on
-# stderr, and exits 1. On Windows, caprock-mcp.cmd does the same.
+# It tries PATH, then the places Caprock is installed. It downloads nothing
+# and sends nothing. Written without variables, command substitutions or
+# calls to other files, so that a person and a checker can read it through.
 
-find_caprock() {
-	if p=$(command -v caprock 2>/dev/null) && [ -n "$p" ]; then
-		echo "$p"
-		return 0
-	fi
-	case "$(uname -s 2>/dev/null)" in
-	Darwin) config="$HOME/Library/Application Support" ;;
-	*) config="${XDG_CONFIG_HOME:-$HOME/.config}" ;;
-	esac
-	for p in \
-		"${CAPROCK_DATA_DIR:+$CAPROCK_DATA_DIR/bin/caprock}" \
-		"$config/caprock/bin/caprock" \
-		/opt/homebrew/bin/caprock \
-		/usr/local/bin/caprock \
-		/home/linuxbrew/.linuxbrew/bin/caprock \
-		"$HOME/.local/bin/caprock" \
-		"${GOBIN:+$GOBIN/caprock}" \
-		"${GOPATH:-$HOME/go}/bin/caprock"; do
-		if [ -n "$p" ] && [ -x "$p" ] && [ ! -d "$p" ]; then
-			echo "$p"
-			return 0
-		fi
-	done
-	return 1
-}
-
-if exe=$(find_caprock); then
-	exec "$exe" mcp "$@"
+if command -v caprock >/dev/null 2>&1; then
+	exec caprock mcp
+fi
+# The desktop app's own copy: macOS, then Linux.
+if [ -f ~/"Library/Application Support/caprock/bin/caprock" ] && [ -x ~/"Library/Application Support/caprock/bin/caprock" ]; then
+	exec ~/"Library/Application Support/caprock/bin/caprock" mcp
+fi
+if [ -f ~/.config/caprock/bin/caprock ] && [ -x ~/.config/caprock/bin/caprock ]; then
+	exec ~/.config/caprock/bin/caprock mcp
+fi
+# The usual folders for programs.
+if [ -x /opt/homebrew/bin/caprock ]; then
+	exec /opt/homebrew/bin/caprock mcp
+fi
+if [ -x /usr/local/bin/caprock ]; then
+	exec /usr/local/bin/caprock mcp
+fi
+if [ -x /home/linuxbrew/.linuxbrew/bin/caprock ]; then
+	exec /home/linuxbrew/.linuxbrew/bin/caprock mcp
+fi
+if [ -x ~/.local/bin/caprock ]; then
+	exec ~/.local/bin/caprock mcp
+fi
+if [ -x ~/go/bin/caprock ]; then
+	exec ~/go/bin/caprock mcp
 fi
 
 echo "caprock: Caprock is not installed on this computer (or not where the plugin looks)." >&2
 echo "Install it from https://caprock.dev/install and open it once, then restart Claude Code." >&2
-echo "Installed somewhere else? Add the server by hand with the full path: https://github.com/dspv/caprock/blob/master/docs/mcp.md" >&2
 exit 1
