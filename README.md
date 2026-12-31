@@ -1,7 +1,7 @@
 # Caprock — Claude Code plugin
 
 **Give Claude Code a memory of your own work.** This plugin lets Claude Code
-ask [Caprock](https://caprock.dev), the free desktop app that records every
+ask [Caprock](https://caprock.dev/?ref=caprock-plugin), the free desktop app that records every
 coding-agent session on your computer, instead of you pasting things in:
 
 - *"What did we decide about the auth flow last week?"* — 2nd Brain
@@ -18,7 +18,7 @@ coding-agent session on your computer, instead of you pasting things in:
 
 Install this plugin from Claude's plugin directory. It needs the Caprock app
 on the same computer, running: get it free at
-**https://caprock.dev/install** (macOS, Windows, Linux) and open it once.
+**https://caprock.dev/install?ref=caprock-plugin** (macOS, Windows, Linux) and open it once.
 
 This repository is also an extension for Gemini CLI, with the same tools.
 
